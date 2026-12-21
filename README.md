@@ -16,7 +16,7 @@ A single-file, dependency-free static site with a **dark neon / futuristic** des
 | Section | What's inside |
 | --- | --- |
 | Hero | Status pill, gradient headline, glass HUD terminal with live stats |
-| Work | 5 selected builds — live products, an automation PWA, generative wallpapers and a cinematic portfolio |
+| Work | 2 selected builds — the live portfolio and the wallwiddy wallpaper catalogue |
 | About | Story, education, focus and availability |
 | Skills | Frontend, Mobile & PWA, Design, Platform + design principles |
 | Contact | GitHub, live portfolio and social links |

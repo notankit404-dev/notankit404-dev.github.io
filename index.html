@@ -382,8 +382,7 @@
       padding: 0.22em 0 0.2em;
       margin: -0.22em 0 -0.2em;
     }
-    h1 .line > span { display: block; white-space: nowrap; will-change: transform; }
-    .gsap h1 .line > span { transform: translateY(115%); }
+    h1 .line > span { display: block; white-space: nowrap; }
     .sig { color: var(--signal); font-style: normal; }
 
     .lead {
@@ -1282,7 +1281,6 @@
       .ticker-track { animation: none; }
       .js .reveal { opacity: 1; transform: none; }
       .status-pill i { animation: none; }
-      .gsap h1 .line > span { transform: none; }
     }
 </style>
   <script type="application/ld+json">
@@ -1343,7 +1341,7 @@
         <div class="hero-copy reveal">
           <p class="status-pill"><i aria-hidden="true"></i><b>AVAILABLE</b> — open to interesting projects</p>
           <p class="eyebrow">Developer <span>/</span> Designer <span>/</span> Assam, India</p>
-          <h1 id="hero-title" data-split="none" data-split-hover="lift"><span class="line"><span>I build fast,</span></span><span class="line"><span><em class="sig">futuristic</em> web</span></span><span class="line"><span>experiences.</span></span></h1>
+          <h1 id="hero-title" data-split="blur" data-split-hover="lift" data-split-trigger="load" data-split-duration="0.9" data-split-stagger="16"><span class="line"><span>I build fast,</span></span><span class="line"><span><em class="sig">futuristic</em> web</span></span><span class="line"><span>experiences.</span></span></h1>
           <p class="lead">I'm Ankit — <strong>not_ankit</strong> online. I design and build fast, futuristic web interfaces and installable apps, from the first pixel to the deployment.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#work">
@@ -1739,14 +1737,11 @@
           gsap.set(el, { opacity: 1, y: 0 });
         });
 
-        /* y: 0 matters: without it GSAP keeps the 103.5px offset it reads from the CSS mask and the hero re-hides when the tween ends */
-        gsap.set('h1 .line > span', { yPercent: 115, y: 0 });
-
+        /* the h1 is not tweened here: SplitText blurs its characters in (data-split="blur") while this timeline brings in everything around it */
         var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
         tl.from('.status-pill', { y: 14, opacity: 0, duration: 0.6 })
           .from('.eyebrow', { y: 14, opacity: 0, duration: 0.6 }, '-=0.44')
-          .to('h1 .line > span', { yPercent: 0, y: 0, duration: 1.1, stagger: 0.08, ease: 'power4.out' }, '-=0.52')
-          .from('.lead', { y: 18, opacity: 0, duration: 0.7 }, '-=0.78')
+          .from('.lead', { y: 18, opacity: 0, duration: 0.7 }, 0.66)
           .from('.hero-actions > *', { y: 16, opacity: 0, duration: 0.6, stagger: 0.06 }, '-=0.52')
           .from('.hero-stack span', { y: 10, opacity: 0, duration: 0.5, stagger: 0.04 }, '-=0.46')
           .from('.hud', { y: 28, opacity: 0, duration: 0.9 }, 0.12);
@@ -1824,7 +1819,7 @@
             var hoverLift = hover === 'lift';
             var hoverWave = hover === 'wave';
 
-            /* the hero headline is split inside its three line masks, so name it explicitly */
+            /* the hero headline is split inside its three line wrappers, so name it explicitly */
             var lineParts = el.querySelectorAll(':scope > .line > span');
             if (lineParts.length) {
               el.setAttribute('aria-label', Array.prototype.map.call(lineParts, function (part) {
@@ -1836,7 +1831,7 @@
               var tl = gsap.timeline(vars);
               tl.fromTo(
                 pieces,
-                Object.assign({}, look.from, { willChange: 'transform, opacity' }),
+                Object.assign({}, look.from, { willChange: 'transform, opacity, filter' }),
                 Object.assign({}, look.to, { duration: duration, ease: look.ease, stagger: order, immediateRender: initial }),
                 0
               );
@@ -1883,7 +1878,15 @@
                 if (trigger !== 'load') {
                   vars.scrollTrigger = { trigger: el, start: 'top 86%', once: true, fastScrollEnd: true, anticipatePin: 0.4 };
                 }
-                reveal(true, vars, natural);
+                var intro = reveal(true, vars, natural);
+
+                /* stall failsafe: if the ticker never advanced while this heading is on screen, snap it sharp instead of leaving it blurred out */
+                var box = el.getBoundingClientRect();
+                if (trigger === 'load' || (box.top < window.innerHeight && box.bottom > 0)) {
+                  window.setTimeout(function () {
+                    if (document.visibilityState === 'visible' && intro.progress() === 0) intro.progress(1);
+                  }, 2400);
+                }
               }
             });
 

@@ -8,11 +8,11 @@ A single-file, dependency-free static site with an **Ink & Signal** design syste
 - **Typography** — Space Grotesk (display), Inter (body), JetBrains Mono (labels, terminal)
 - **Atmosphere** — hairline grid fading from the top, fine film grain, flat ink panels with 1px hairlines. No glow, no gradient text, no neon.
 - **Motion** — GSAP 3 + ScrollTrigger + SplitText (vendored locally in `assets/vendor/`, no CDN):
-  - masked line-by-line hero headline reveal
-  - staggered hero entrance and snapshot panel
+  - blur-in hero headline: SplitText sharpens each of the 36 characters from `blur(≈12px)` + transparent to crisp, staggered 16ms left to right (`data-split="blur"`, 0.9s)
+  - staggered hero entrance (status pill, eyebrow, lead, actions, stack) and snapshot panel
   - numbers count up in the snapshot panel
   - section reveals on scroll
-  - SplitText character motion on headings — the [React Bits SplitText](https://reactbits.dev/text-animations/split-text) behaviour ported to vanilla JS (`data-split`, `data-split-hover`, `data-split-accent`): wave/rise/fade/blur/flip/pop/skew entrances, sweep-in accent colour, and spring-based `lift` / `wave` hover on fine pointers. The hero keeps its CSS line masks and gets hover `lift` on single characters
+  - SplitText character motion on headings — the [React Bits SplitText](https://reactbits.dev/text-animations/split-text) behaviour ported to vanilla JS (`data-split`, `data-split-hover`, `data-split-accent`): wave/rise/fade/blur/flip/pop/skew entrances, sweep-in accent colour, and spring-based `lift` / `wave` hover on fine pointers. The hero uses `blur` + hover `lift`; section headings use `wave`
   - scroll progress line
   - a stall failsafe so the hero can never stay hidden if the render loop is throttled
   - full `prefers-reduced-motion` fallback to static content (SplitText is skipped entirely)
@@ -24,7 +24,7 @@ A single-file, dependency-free static site with an **Ink & Signal** design syste
 
 | Section | What's inside |
 | --- | --- |
-| Hero | Status pill, masked gradient-free headline, terminal snapshot panel with live stats |
+| Hero | Status pill, blur-in headline, terminal snapshot panel with live stats |
 | Work | 3 builds — not_ankit, wallwiddy and this site (with a design-token preview) |
 | Now | What I'm building, learning and studying |
 | About | Story, location, focus and availability |

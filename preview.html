@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Layout preview — Ankit / not_ankit</title>
+<meta name="description" content="Preview of a new layout for Ankit's portfolio — Ink & Signal palette, GSAP motion.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  /* ==========================================================================
+     Layout preview — "Ink & Signal" stays, new sections & motion from the brief
+     near-black surfaces · warm off-white type · one lime accent · GSAP
+     ========================================================================== */
+  :root {
+    --bg: #08090A;
+    --surface: #0E100F;
+    --surface-2: #141715;
+    --surface-3: #1A1E1B;
+
+    --text: #EDEEE9;
+    --text-soft: #C9C9CC;
+    --text-dim: #A3A8A0;
+    --text-mute: #7C837A;
+
+    --signal: #B9FF3C;
+    --signal-hover: #CEFF6E;
+    --signal-ink: #0A0B08;
+    --signal-soft: rgba(185, 255, 60, 0.12);
+    --signal-line: rgba(185, 255, 60, 0.34);
+
+    --line: rgba(255, 255, 255, 0.085);
+    --line-strong: rgba(255, 255, 255, 0.18);
+
+    /* contribution graph levels — lime family */
+    --g0: #1A1E1B;
+    --g1: #263D15;
+    --g2: #47741F;
+    --g3: #7BAD2E;
+    --g4: #B9FF3C;
+
+    --sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --max: 1360px;
+    --pad: clamp(20px, 4vw, 56px);
+    --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --wipe: cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  body.menu-open { overflow: hidden; }
+
+  ::selection { background: var(--signal); color: var(--signal-ink); }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  h1, h2, h3, p, ul, li, figure { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  svg { display: block; }
+  .g { color: var(--signal); }
+  .mono { font-family: var(--mono); }
+
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 6px; }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  .skip-link {
+    position: fixed; left: 16px; top: -64px; z-index: 200;
+    padding: 12px 18px; border-radius: 999px;
+    background: var(--signal); color: var(--signal-ink);
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    transition: top 0.25s var(--ease);
+  }
+  .skip-link:focus { top: 12px; }
+
+  /* ---------- reveal (CSS fallback when GSAP is unavailable) ---------- */
+  .js .rv { opacity: 0; transform: translateY(22px); transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); transition-delay: calc(var(--d, 0) * 1ms); }
+  .js .rv.in { opacity: 1; transform: none; }
+  .gsap .rv { transition: none; }
+
+  /* ---------- SplitText ---------- */
+  .split-word, .split-char { display: inline-block; }
+
+  /* ---------- scroll progress ---------- */
+  .prog {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60;
+    background: var(--signal); transform: scaleX(0); transform-origin: left; pointer-events: none;
+  }
+
+  /* ---------- nav ---------- */
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: transform 0.5s var(--ease); }
+  .nav.hide { transform: translateY(-110%); }
+  .nav.is-scrolled { background: rgba(8, 9, 10, 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .nav-in {
+    max-width: var(--max); margin: 0 auto; padding: 16px var(--pad);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .logo { font-family: var(--sans); font-weight: 700; font-size: 21px; letter-spacing: -0.04em; white-space: nowrap; }
+  .logo span { color: var(--signal); }
+  .links {
+    display: flex; gap: 4px; padding: 5px;
+    background: rgba(14, 16, 15, 0.86); border: 1px solid var(--line); border-radius: 999px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .links a {
+    font-size: 13.5px; color: var(--text-dim); padding: 8px 15px; border-radius: 999px;
+    transition: color 0.2s, background 0.2s; white-space: nowrap;
+  }
+  .links a:hover { color: var(--text); background: var(--surface-3); }
+  .nav-cta { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 12px 18px; min-height: 42px; }
+  .nav-cta .ico { width: 12px; height: 12px; }
+  .mb {
+    display: none; width: 44px; height: 44px; flex: none; position: relative;
+    border: 1px solid var(--line); border-radius: 50%; background: rgba(14, 16, 15, 0.88);
+  }
+  .mb i { position: absolute; left: 13px; right: 13px; height: 1.5px; background: var(--text); transition: transform 0.4s var(--ease), top 0.4s var(--ease); }
+  .mb i:nth-child(1) { top: 18px; }
+  .mb i:nth-child(2) { top: 25px; }
+  .mb[aria-expanded="true"] i:nth-child(1) { top: 21px; transform: rotate(45deg); }
+  .mb[aria-expanded="true"] i:nth-child(2) { top: 21px; transform: rotate(-45deg); }
+
+  /* ---------- full-screen mobile menu ---------- */
+  .menu {
+    position: fixed; inset: 0; z-index: 45; background: var(--bg);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+    padding: 104px var(--pad) calc(28px + env(safe-area-inset-bottom));
+    clip-path: inset(0 0 100% 0); visibility: hidden;
+    transition: clip-path 0.7s var(--wipe), visibility 0s linear 0.7s;
+  }
+  .menu.open { clip-path: inset(0); visibility: visible; transition: clip-path 0.7s var(--wipe), visibility 0s; }
+  .menu-links { display: flex; flex-direction: column; gap: 2px; }
+  .menu-links a {
+    display: flex; align-items: baseline; gap: 14px;
+    font-family: var(--sans); font-size: clamp(40px, 11vw, 76px); font-weight: 500;
+    letter-spacing: -0.05em; line-height: 1.08; padding: 4px 0;
+    transition: color 0.25s;
+  }
+  .menu-links a small { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--text-mute); }
+  .menu-links a:hover, .menu-links a:focus-visible { color: var(--signal); }
+  .menu-foot { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
+  .menu-foot a { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; color: var(--text-dim); }
+  .menu-foot a:hover { color: var(--signal); }
+  .menu-socials { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+  /* ---------- pills / buttons ---------- */
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    min-height: 46px; padding: 13px 24px; border-radius: 999px;
+    border: 1px solid var(--line-strong); color: var(--text);
+    font-family: var(--body); font-weight: 500; font-size: 14.5px; line-height: 1; white-space: nowrap;
+    transition: background 0.25s, color 0.25s, border-color 0.25s;
+    will-change: transform; cursor: pointer;
+  }
+  .pill .ico { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .pill:hover { border-color: var(--text); }
+  .pill.g { background: var(--signal); color: var(--signal-ink); border-color: var(--signal); }
+  .pill.g:hover { background: var(--signal-hover); border-color: var(--signal-hover); }
+  .pill.ghost { color: var(--text-dim); }
+  .pill.ghost:hover { color: var(--signal); border-color: var(--signal); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    min-height: 100svh; max-width: var(--max); margin: 0 auto;
+    padding: 120px var(--pad) 36px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: clamp(28px, 5vw, 56px);
+  }
+  .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 9px 15px; border: 1px solid var(--line); border-radius: 999px;
+    font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.11em; text-transform: uppercase;
+    color: var(--text-mute); line-height: 1.3;
+  }
+  .status-pill i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--signal); animation: blink 2.2s ease-in-out infinite; }
+  .status-pill b { color: var(--signal); font-weight: 500; }
+  @keyframes blink { 50% { opacity: 0.3; } }
+  .hero-meta { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--text-mute); }
+
+  h1 {
+    margin-top: clamp(18px, 3vw, 30px);
+    font-family: var(--sans); font-weight: 500;
+    font-size: clamp(42px, 10.6vw, 160px);
+    line-height: 0.92; letter-spacing: -0.06em; color: var(--text);
+  }
+  h1 .ln { display: block; padding-bottom: 0.05em; margin-bottom: -0.05em; }
+  h1 .ln > span { display: block; white-space: nowrap; }
+  h1 em { font-style: normal; }
+
+  .hero-b { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 40px; }
+  .hero-copy { min-width: 0; }
+  .lead { max-width: 470px; color: var(--text-dim); font-size: clamp(15.5px, 1.5vw, 18px); line-height: 1.68; }
+  .lead strong { color: var(--text); font-weight: 600; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .hero-stack {
+    display: flex; flex-wrap: wrap; gap: 6px 0; margin-top: 26px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--text-mute);
+  }
+  .hero-stack span { display: inline-flex; align-items: center; white-space: nowrap; }
+  .hero-stack span + span::before { content: "·"; margin: 0 10px; color: var(--text-mute); }
+
+  .badge { position: relative; width: 132px; height: 132px; flex: none; display: grid; place-items: center; }
+  .badge-ring { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 18s linear infinite; }
+  .badge-ring text { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; fill: var(--text-dim); }
+  .badge-arrow { width: 30px; height: 30px; fill: none; stroke: var(--signal); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; animation: bob 2.2s var(--ease) infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes bob { 50% { transform: translateY(5px); } }
+
+  /* ---------- scrolling words ---------- */
+  .mq { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; padding: 20px 0; display: grid; gap: 4px; }
+  .mq-viewport { overflow: hidden; }
+  .tr { display: flex; width: max-content; animation: mq 40s linear infinite; will-change: transform; }
+  .mq:hover .tr { animation-play-state: paused; }
+  .tr.rev { animation-direction: reverse; animation-duration: 48s; }
+  .tr span {
+    font-family: var(--sans); font-weight: 500; font-size: clamp(38px, 7.4vw, 104px);
+    letter-spacing: -0.05em; line-height: 1.08; padding-right: 0.32em; white-space: nowrap; text-transform: uppercase;
+  }
+  .tr span em { font-style: normal; color: var(--signal); margin-left: 0.32em; }
+  .tr span:nth-child(even) { color: transparent; -webkit-text-stroke: 1px rgba(237, 238, 233, 0.32); }
+  .tr span:nth-child(even) em { color: var(--signal); -webkit-text-stroke: 0; }
+  .tr.rev span:nth-child(even) { color: var(--text); -webkit-text-stroke: 0; }
+  .tr.rev span:nth-child(odd) { color: transparent; -webkit-text-stroke: 1px rgba(237, 238, 233, 0.32); }
+  .tr.rev span:nth-child(odd) em { color: var(--signal); -webkit-text-stroke: 0; }
+  @keyframes mq { to { transform: translateX(-50%); } }
+
+  /* ---------- sections ---------- */
+  .sec { max-width: var(--max); margin: 0 auto; padding: clamp(72px, 10vw, 136px) var(--pad); }
+  .sh {
+    display: flex; gap: 10px; margin-bottom: 22px;
+    font-family: var(--mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-mute);
+  }
+  .sh b { color: var(--signal); font-weight: 500; }
+  h2 { font-family: var(--sans); font-weight: 500; font-size: clamp(38px, 6.8vw, 96px); line-height: 0.95; letter-spacing: -0.055em; color: var(--text); }
+  h2 em { font-style: normal; }
+  .sec-lead { color: var(--text-dim); font-size: clamp(15px, 1.4vw, 17px); margin-top: 20px; max-width: 48ch; }
+
+  /* ---------- about: words light up on scroll ---------- */
+  #fill {
+    font-family: var(--sans); font-weight: 500;
+    font-size: clamp(27px, 4.7vw, 66px); line-height: 1.12; letter-spacing: -0.035em;
+    max-width: 1180px; color: var(--text);
+  }
+  #fill .k { color: var(--signal); font-style: normal; }
+  .fill-ready #fill .w { color: #2E312C; }
+  .fill-ready #fill .w.k { color: #3D4B22; }
+
+  /* ---------- what I do: sticky stacking cards ---------- */
+  .svc { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
+  .svc-head { position: sticky; top: 128px; }
+  .svc-head > p:last-child { color: var(--text-dim); margin-top: 20px; max-width: 380px; font-size: 15.5px; }
+  .sc {
+    position: sticky; top: calc(98px + var(--k) * 24px);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+    padding: clamp(22px, 3vw, 34px); min-height: 320px; margin-bottom: 28px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .sc:hover { border-color: var(--signal-line); background: var(--surface-2); }
+  .sc .n { font-family: var(--mono); font-size: 12px; color: var(--signal); letter-spacing: 0.06em; }
+  .sc h3 { font-family: var(--sans); font-weight: 500; font-size: clamp(30px, 3.8vw, 52px); letter-spacing: -0.045em; line-height: 1; margin-top: 16px; }
+  .sc p { color: var(--text-dim); max-width: 44ch; margin-top: 12px; font-size: 15.5px; }
+  .sc .tg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sc .tg li { font-family: var(--mono); font-size: 11.5px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; color: var(--text-soft); }
+
+  /* ---------- work cards with green wipe + tilt ---------- */
+  .wk-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: clamp(32px, 4.5vw, 56px); perspective: 1200px; }
+  .wk {
+    position: relative; overflow: hidden; min-height: min(58vw, 400px);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+    transform-style: preserve-3d; transition: transform 0.25s ease-out, border-color 0.3s;
+  }
+  .wk::before {
+    content: ""; position: absolute; inset: 0; background: var(--signal);
+    transform: translateY(101%); transition: transform 0.65s var(--wipe); z-index: 1;
+  }
+  .wk:hover::before, .wk:focus-within::before { transform: none; }
+  .wk-hit { position: absolute; inset: 0; z-index: 2; }
+  .wk-hit:focus-visible { outline-offset: -4px; border-radius: 22px; }
+  .wk-in {
+    position: relative; z-index: 3; pointer-events: none; height: 100%; min-height: inherit;
+    padding: clamp(22px, 3vw, 34px);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 28px;
+    transition: color 0.4s;
+  }
+  .wk:hover .wk-in, .wk:focus-within .wk-in { color: var(--signal-ink); }
+  .wk .row {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-mute);
+    transition: color 0.4s;
+  }
+  .wk h3 { font-family: var(--sans); font-weight: 500; font-size: clamp(30px, 3.6vw, 54px); letter-spacing: -0.05em; line-height: 0.98; margin-top: 18px; word-break: break-word; }
+  .wk .wk-desc { color: var(--text-dim); margin-top: 12px; max-width: 46ch; font-size: 15px; line-height: 1.62; transition: color 0.4s; }
+  .wk-b { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .wk .stack { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.05em; color: var(--text-mute); transition: color 0.4s; }
+  .wk-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; }
+  .wk-links a {
+    pointer-events: auto; position: relative; z-index: 4;
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text);
+    text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong);
+    transition: color 0.4s; padding: 4px 0;
+  }
+  .wk:hover .row, .wk:hover .wk-desc, .wk:hover .stack, .wk:hover .wk-links a { color: var(--signal-ink); }
+  .wk:hover .wk-links a { text-decoration-color: rgba(10, 11, 8, 0.4); }
+  .wk .ar svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease); flex: none; }
+  .wk:hover .ar svg, .wk:focus-within .ar svg { transform: rotate(-45deg); }
+
+  /* ghost card: link to GitHub */
+  .wk.ghost { background: transparent; border-style: dashed; }
+  .wk.ghost::before { display: none; }
+  .wk.ghost:hover { border-color: var(--signal-line); background: var(--surface); }
+  .wk.ghost .wk-in, .wk.ghost:hover .wk-in { color: var(--text); }
+  .wk.ghost:hover .row { color: var(--text-mute); }
+  .wk.ghost:hover .wk-desc { color: var(--text-dim); }
+  .wk.ghost:hover .stack { color: var(--text-mute); }
+  .wk.ghost:hover .ar { color: var(--signal); }
+
+  /* ---------- stats ---------- */
+  .sec--stats { padding-top: 0; padding-bottom: 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .st { padding: clamp(24px, 3vw, 40px) 16px clamp(24px, 3vw, 40px) 0; border-right: 1px solid var(--line); min-width: 0; }
+  .st + .st { padding-left: clamp(16px, 2.4vw, 30px); }
+  .st:last-child { border-right: 0; }
+  .st b { display: block; font-family: var(--sans); font-weight: 500; font-size: clamp(44px, 7vw, 104px); letter-spacing: -0.06em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .st b i { font-style: normal; color: var(--signal); }
+  .st > span { display: block; margin-top: 8px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-mute); }
+
+  /* ---------- github ---------- */
+  .gh { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 5vw, 72px); align-items: start; margin-top: clamp(32px, 4.5vw, 56px); }
+  .gh > * { min-width: 0; }
+  .me { display: flex; gap: 16px; align-items: center; }
+  .av { width: 72px; height: 72px; flex: none; position: relative; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); font-family: var(--sans); font-weight: 500; font-size: 30px; }
+  .av::after { content: ""; position: absolute; right: 2px; bottom: 4px; width: 13px; height: 13px; border-radius: 50%; background: var(--signal); border: 3px solid var(--bg); }
+  .me b { display: block; font-family: var(--sans); font-weight: 600; font-size: 22px; letter-spacing: -0.03em; line-height: 1.1; }
+  .me span { font-family: var(--mono); font-size: 12.5px; color: var(--text-mute); }
+  .gh .bio { margin-top: 18px; color: var(--text-soft); max-width: 40ch; font-size: 15px; }
+  .sl { margin-top: 22px; border-top: 1px solid var(--line); }
+  .sl a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; transition: color 0.2s, padding-left 0.3s var(--ease); }
+  .sl a:hover { color: var(--signal); padding-left: 8px; }
+  .sl small { font-family: var(--mono); font-size: 11.5px; color: var(--text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+  .gbox { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; max-width: 100%; overflow-x: auto; }
+  .gbox-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-mute); }
+  .gbox-top b { color: var(--text); font-weight: 500; }
+  .graph { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 12px); gap: 4px; width: max-content; }
+  .graph i { width: 12px; height: 12px; border-radius: 3px; background: var(--g0); opacity: 0; transform: scale(0.3); display: block; }
+  .graph i[data-l="1"] { background: var(--g1); }
+  .graph i[data-l="2"] { background: var(--g2); }
+  .graph i[data-l="3"] { background: var(--g3); }
+  .graph i[data-l="4"] { background: var(--g4); }
+  .graph.in i { animation: pop 0.5s var(--ease) forwards; animation-delay: calc(var(--c, 0) * 14ms); }
+  @keyframes pop { to { opacity: 1; transform: none; } }
+  .leg { display: flex; align-items: center; justify-content: flex-end; gap: 5px; margin-top: 14px; font-family: var(--mono); font-size: 10.5px; color: var(--text-mute); }
+  .leg i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .leg i[data-l="0"] { background: var(--g0); }
+  .leg i[data-l="1"] { background: var(--g1); }
+  .leg i[data-l="2"] { background: var(--g2); }
+  .leg i[data-l="3"] { background: var(--g3); }
+  .leg i[data-l="4"] { background: var(--g4); }
+  .note { font-family: var(--mono); font-size: 10.5px; line-height: 1.6; color: var(--text-mute); margin-top: 10px; }
+  .note a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  .note a:hover { color: var(--signal); }
+
+  /* ---------- contact ---------- */
+  .ct { padding-bottom: clamp(64px, 8vw, 110px); }
+  .ct .big {
+    display: inline-flex; align-items: flex-start; gap: 0.12em; flex-wrap: wrap;
+    margin-top: clamp(22px, 3vw, 34px); max-width: 100%;
+    font-family: var(--sans); font-weight: 500; font-size: clamp(23px, 6.4vw, 84px);
+    letter-spacing: -0.055em; line-height: 1; color: var(--text);
+    transition: color 0.3s; overflow-wrap: anywhere;
+  }
+  .ct .big svg { width: 0.62em; height: 0.62em; margin-top: 0.12em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease); }
+  .ct .big:hover { color: var(--signal); }
+  .ct .big:hover svg { transform: translate(0.12em, -0.12em); }
+  .ct-lead { color: var(--text-dim); max-width: 52ch; margin-top: clamp(18px, 2.4vw, 26px); font-size: clamp(15px, 1.4vw, 17px); }
+  .ct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 9px 16px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    font-size: 13.5px; color: #D6D6D9; transition: border-color 0.2s, color 0.2s;
+  }
+  .chip span { font-family: var(--mono); font-size: 11.5px; color: var(--text-mute); }
+  .chip:hover { border-color: var(--signal-line); color: var(--signal); }
+  .chip:hover span { color: var(--signal); }
+
+  /* ---------- footer ---------- */
+  footer { border-top: 1px solid var(--line); padding: 24px var(--pad) calc(24px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--text-mute); }
+  .foot { max-width: var(--max); margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; }
+  .foot em { font-family: var(--mono); font-style: normal; font-size: 11.5px; }
+  .foot a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+  .foot a:hover { color: var(--signal); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1024px) {
+    .badge { width: 116px; height: 116px; }
+  }
+  @media (max-width: 860px) {
+    .links { display: none; }
+    .mb { display: block; }
+    .nav-cta { display: none; }
+    .svc { grid-template-columns: minmax(0, 1fr); }
+    .svc-head { position: static; }
+    .sc { top: calc(84px + var(--k) * 14px); min-height: 270px; margin-bottom: 20px; }
+    .gh { grid-template-columns: minmax(0, 1fr); }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .st:nth-child(2) { border-right: 0; }
+    .st:nth-child(3) { padding-left: 0; border-top: 1px solid var(--line); }
+    .st:nth-child(4) { border-top: 1px solid var(--line); }
+    .st { padding-block: 28px; }
+  }
+  @media (max-width: 620px) {
+    .wk-g { grid-template-columns: minmax(0, 1fr); }
+    .wk { min-height: 320px; }
+    .wk.ghost { min-height: 240px; }
+    .hero { padding-top: 112px; }
+    .hero-meta { display: none; }
+    .badge { width: 104px; height: 104px; }
+    h1 { letter-spacing: -0.05em; }
+    .chip { min-height: 44px; }
+    .gbox { padding: 16px; }
+  }
+  @media (max-width: 360px) {
+    h1 { font-size: 40px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .js .rv { opacity: 1 !important; transform: none !important; }
+    .graph i { opacity: 1 !important; transform: none !important; }
+    .tr { animation: none !important; }
+    .status-pill i { animation: none !important; }
+  }
+</style>
+<noscript>
+  <style>
+    .js .rv { opacity: 1 !important; transform: none !important; }
+    .graph i { opacity: 1; transform: none; }
+  </style>
+</noscript>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="prog" id="prog" aria-hidden="true"></div>
+
+<!-- ============ HEADER ============ -->
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="logo" href="#top" aria-label="not_ankit, back to top">not_ankit<span>.</span></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#about">About</a>
+      <a href="#do">What I do</a>
+      <a href="#work">Work</a>
+      <a href="#github">GitHub</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:10px">
+      <a class="pill g nav-cta" href="https://github.com/notankit404-dev" target="_blank" rel="noopener" aria-label="GitHub profile — opens in a new tab">
+        GitHub
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+      <button class="mb" id="mb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+
+<!-- full-screen mobile menu -->
+<nav class="menu" id="menu" aria-label="Menu">
+  <div class="menu-links">
+    <a href="#about"><small>01</small>About</a>
+    <a href="#do"><small>02</small>What I do</a>
+    <a href="#work"><small>03</small>Work</a>
+    <a href="#github"><small>04</small>GitHub</a>
+    <a href="#contact"><small>05</small>Contact</a>
+  </div>
+  <div class="menu-foot">
+    <a href="mailto:not.ankit404@gmail.com">not.ankit404@gmail.com</a>
+    <div class="menu-socials">
+      <a href="https://github.com/notankit404-dev" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://x.com/not_ankit" target="_blank" rel="noopener">X / Twitter</a>
+      <a href="https://instagram.com/_ankit_archive" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://t.me/not_ankit404" target="_blank" rel="noopener">Telegram</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div>
+      <div class="hero-top">
+        <p class="status-pill"><i aria-hidden="true"></i><b>AVAILABLE</b> — open to interesting projects</p>
+        <p class="hero-meta">Developer / Designer / Assam, India</p>
+      </div>
+      <h1 id="hero-title" data-split="blur" data-split-trigger="load" data-split-duration="0.9" data-split-stagger="16"><span class="ln"><span>I build fast,</span></span><span class="ln"><span><em class="g">futuristic</em> web</span></span><span class="ln"><span>experiences.</span></span></h1>
+    </div>
+
+    <div class="hero-b">
+      <div class="hero-copy">
+        <p class="lead">I'm Ankit — <strong>not_ankit</strong> online. I design and build fast, futuristic web interfaces and installable apps, from the first pixel to the deployment.</p>
+        <div class="cta">
+          <a class="pill g" href="#work">Explore my work <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg></a>
+          <a class="pill" href="#about">About me <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <a class="pill ghost" href="#contact">Contact me <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+        </div>
+        <p class="hero-stack"><span>React + Vite</span><span>Cloudflare Workers</span><span>PWA</span><span>Python</span><span>Dark mode native</span></p>
+      </div>
+
+      <div class="badge" aria-hidden="true">
+        <svg class="badge-ring" viewBox="0 0 132 132">
+          <defs><path id="badgeCircle" d="M66,66 m-49,0 a49,49 0 1,1 98,0 a49,49 0 1,1 -98,0"/></defs>
+          <text><textPath href="#badgeCircle" startOffset="0" textLength="300">OPEN TO COLLABORATE • BUILD FAST • SHIP FUTURISTIC •</textPath></text>
+        </svg>
+        <svg class="badge-arrow" viewBox="0 0 24 24"><path d="M12 4v16m0 0-6-6m6 6 6-6"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCROLLING WORDS ============ -->
+  <div class="mq" aria-hidden="true">
+    <div class="tr">
+      <span>Fast interfaces<em>/</em></span><span>Installable PWAs<em>/</em></span><span>Always shipping<em>/</em></span><span>Dark mode native<em>/</em></span>
+      <span>Fast interfaces<em>/</em></span><span>Installable PWAs<em>/</em></span><span>Always shipping<em>/</em></span><span>Dark mode native<em>/</em></span>
+    </div>
+    <div class="tr rev">
+      <span>React + Vite<em>/</em></span><span>Cloudflare Workers<em>/</em></span><span>Design systems<em>/</em></span><span>Python<em>/</em></span>
+      <span>React + Vite<em>/</em></span><span>Cloudflare Workers<em>/</em></span><span>Design systems<em>/</em></span><span>Python<em>/</em></span>
+    </div>
+  </div>
+
+  <!-- ============ ABOUT (words light up on scroll) ============ -->
+  <section class="sec" id="about" aria-labelledby="about-title">
+    <p class="sh"><b>01</b><span>— About</span></p>
+    <h2 id="about-title" class="sr-only">About Ankit</h2>
+    <p id="fill">I'm Ankit, from Assam, India. I build frontends that feel <em class="k">fast</em> and good to use — clean architecture underneath, with carefully chosen <em class="k">type, colour and motion</em> on top. I'm building with <em class="k">React, Vite and Cloudflare Workers</em>, learning <em class="k">Android development</em> and <em class="k">graphic design</em> in public, and taking notes on everything along the way.</p>
+  </section>
+
+  <!-- ============ WHAT I DO (sticky stacking cards) ============ -->
+  <section class="sec svc" id="do" aria-labelledby="do-title">
+    <div class="svc-head">
+      <p class="sh rv"><b>02</b><span>— What I do</span></p>
+      <h2 id="do-title" class="rv" data-split="wave">Things I <span class="g">build.</span></h2>
+      <p class="rv" data-d="80">Frontend, installable apps, design systems and the platform underneath — from the first pixel to deployment.</p>
+    </div>
+    <div class="svc-cards">
+      <article class="sc" style="--k:0">
+        <div>
+          <p class="n">01 /</p>
+          <h3>Frontend</h3>
+          <p>Interfaces that load fast and feel sharp — built with React, Vite and hand-written CSS.</p>
+        </div>
+        <ul class="tg" aria-label="Frontend tools"><li>React</li><li>Vite</li><li>JavaScript</li><li>HTML5</li><li>CSS</li><li>Tailwind CSS</li></ul>
+      </article>
+      <article class="sc" style="--k:1">
+        <div>
+          <p class="n">02 /</p>
+          <h3>Mobile &amp; PWA</h3>
+          <p>Installable apps that work offline and feel native — built as PWAs, and learning Android with Kotlin and Jetpack Compose.</p>
+        </div>
+        <ul class="tg" aria-label="Mobile tools"><li>PWA</li><li>Service workers</li><li>Offline-first</li><li>Android</li><li>Kotlin</li><li>Jetpack Compose</li></ul>
+      </article>
+      <article class="sc" style="--k:2">
+        <div>
+          <p class="n">03 /</p>
+          <h3>Design</h3>
+          <p>Systems, type, colour and motion with purpose — interfaces that feel intentional, down to the last pixel.</p>
+        </div>
+        <ul class="tg" aria-label="Design skills"><li>Design systems</li><li>Typography</li><li>Colour</li><li>Motion</li><li>Accessibility</li></ul>
+      </article>
+      <article class="sc" style="--k:3">
+        <div>
+          <p class="n">04 /</p>
+          <h3>Platform</h3>
+          <p>Ship it, host it, version it — Cloudflare Workers and KV, Git and GitHub, with Python for tooling.</p>
+        </div>
+        <ul class="tg" aria-label="Platform tools"><li>Cloudflare Workers</li><li>KV</li><li>Git &amp; GitHub</li><li>Python</li><li>Pillow</li></ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ WORK ============ -->
+  <section class="sec" id="work" aria-labelledby="work-title">
+    <p class="sh rv"><b>03</b><span>— Selected work</span></p>
+    <h2 id="work-title" class="rv" data-split="wave">Things I've designed &amp; <span class="g">shipped.</span></h2>
+    <p class="sec-lead rv" data-d="80">Live products I designed, built and shipped myself.</p>
+
+    <div class="wk-g">
+      <!-- 01 not_ankit -->
+      <article class="wk rv" data-d="0">
+        <a class="wk-hit" href="https://not.ankit404.workers.dev" target="_blank" rel="noopener" aria-label="not_ankit — visit live site (opens in a new tab)"></a>
+        <div class="wk-in">
+          <div>
+            <p class="row"><span>01 /</span><span>Live product</span></p>
+            <h3>not_ankit</h3>
+            <p class="wk-desc">Personal portfolio &amp; content studio — a paper-textured bento portfolio with a multilingual preloader, works carousel, blog, build logs, an activity graph and an admin studio that publishes through Cloudflare KV. Split into clients and friends editions.</p>
+          </div>
+          <div class="wk-b">
+            <div>
+              <p class="stack">React · Vite · Workers · KV</p>
+              <p class="wk-links"><a href="https://archive.ankit404.workers.dev" target="_blank" rel="noopener">Friends edition</a></p>
+            </div>
+            <span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02 wallwiddy -->
+      <article class="wk rv" data-d="80">
+        <a class="wk-hit" href="https://wallwiddy.ankit404.workers.dev/" target="_blank" rel="noopener" aria-label="wallwiddy — visit live site (opens in a new tab)"></a>
+        <div class="wk-in">
+          <div>
+            <p class="row"><span>02 /</span><span>Live product</span></p>
+            <h3>wallwiddy</h3>
+            <p class="wk-desc">A fast single-page wallpaper catalogue with 1,852 wallpapers, masonry and grid layouts, category filters, Popular and Randomize sorting, infinite scroll, a desktop / mobile platform switch and an admin studio.</p>
+          </div>
+          <div class="wk-b">
+            <div>
+              <p class="stack">Cloudflare Workers · Static assets · Admin</p>
+            </div>
+            <span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03 this portfolio -->
+      <article class="wk rv" data-d="160">
+        <a class="wk-hit" href="https://notankit404-dev.github.io/" target="_blank" rel="noopener" aria-label="This portfolio — visit live site (opens in a new tab)"></a>
+        <div class="wk-in">
+          <div>
+            <p class="row"><span>03 /</span><span>Open source</span></p>
+            <h3>notankit404-dev.github.io</h3>
+            <p class="wk-desc">My single-file, dependency-free portfolio with an Ink &amp; Signal design system, GSAP scroll motion, SplitText headings and hand-built SVG previews. No framework, no build step.</p>
+          </div>
+          <div class="wk-b">
+            <div>
+              <p class="stack">HTML · CSS · JS · GSAP</p>
+              <p class="wk-links"><a href="https://github.com/notankit404-dev/notankit404-dev.github.io" target="_blank" rel="noopener">Source</a></p>
+            </div>
+            <span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 04 ghost: more on GitHub -->
+      <article class="wk ghost rv" data-d="240">
+        <a class="wk-hit" href="https://github.com/notankit404-dev" target="_blank" rel="noopener" aria-label="More projects on GitHub (opens in a new tab)"></a>
+        <div class="wk-in">
+          <div>
+            <p class="row"><span>04 /</span><span>Open source</span></p>
+            <h3>More on GitHub</h3>
+            <p class="wk-desc">Every experiment, tool and half-finished idea lives on my GitHub — from small utilities to full products.</p>
+          </div>
+          <div class="wk-b">
+            <p class="stack">notankit404-dev</p>
+            <span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="sec sec--stats" aria-label="Portfolio in numbers">
+    <div class="stats rv">
+      <div class="st"><b data-count="3" data-pad="true">03</b><span>Builds</span></div>
+      <div class="st"><b data-count="3" data-pad="true">03</b><span>Live</span></div>
+      <div class="st"><b data-count="2" data-pad="true">02</b><span>Public repos</span></div>
+      <div class="st"><b><i>∞</i></b><span>Ideas</span></div>
+    </div>
+  </section>
+
+  <!-- ============ GITHUB ============ -->
+  <section class="sec" id="github" aria-labelledby="gh-title">
+    <p class="sh rv"><b>04</b><span>— GitHub</span></p>
+    <h2 id="gh-title" class="rv" data-split="wave">Built in the <span class="g">open.</span></h2>
+
+    <div class="gh">
+      <div class="rv">
+        <div class="me">
+          <div class="av" aria-hidden="true">A</div>
+          <div><b>Ankit</b><span>@notankit404-dev</span></div>
+        </div>
+        <p class="bio">Developer &amp; designer from Assam, India — building fast, futuristic web experiences and learning Android and graphic design in public.</p>
+        <ul class="sl" aria-label="Profiles and links">
+          <li><a href="https://github.com/notankit404-dev" target="_blank" rel="noopener">GitHub <small>notankit404-dev</small></a></li>
+          <li><a href="https://not.ankit404.workers.dev" target="_blank" rel="noopener">Live portfolio <small>not.ankit404.workers.dev</small></a></li>
+          <li><a href="https://wallwiddy.ankit404.workers.dev/" target="_blank" rel="noopener">wallwiddy <small>wallwiddy.ankit404.workers.dev</small></a></li>
+          <li><a href="https://x.com/not_ankit" target="_blank" rel="noopener">X / Twitter <small>@not_ankit</small></a></li>
+          <li><a href="https://instagram.com/_ankit_archive" target="_blank" rel="noopener">Instagram <small>@_ankit_archive</small></a></li>
+          <li><a href="https://t.me/not_ankit404" target="_blank" rel="noopener">Telegram <small>@not_ankit404</small></a></li>
+        </ul>
+      </div>
+
+      <div class="rv" data-d="120">
+        <div class="gbox">
+          <div class="gbox-top"><span>Contributions</span><b id="ghTotal">—</b></div>
+          <div class="graph" id="graph" aria-hidden="true"></div>
+          <div class="leg" aria-hidden="true"><span>Less</span><i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i><span>More</span></div>
+          <p class="note" id="ghNote">Loading the live graph from github.com/notankit404-dev…</p>
+        </div>
+        <noscript><p class="note">The live graph needs JavaScript — see <a href="https://github.com/notankit404-dev">github.com/notankit404-dev</a>.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="sec ct" id="contact" aria-labelledby="contact-title">
+    <p class="sh rv"><b>05</b><span>— Contact</span></p>
+    <h2 id="contact-title" class="rv" data-split="wave" data-split-accent="#B9FF3C">Let's build something <span class="g">futuristic.</span></h2>
+    <a class="big rv" href="mailto:not.ankit404@gmail.com"><span>not.ankit404@gmail.com</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    <p class="ct-lead rv">Available for interesting collaborations and side quests. The fastest way to reach me is email — or find my code and work on GitHub.</p>
+    <div class="ct-row rv">
+      <button class="pill g copy-btn" type="button" data-copy="not.ankit404@gmail.com" aria-live="polite">Copy email</button>
+      <a class="pill" href="https://github.com/notankit404-dev" target="_blank" rel="noopener">GitHub <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      <a class="pill ghost" href="https://not.ankit404.workers.dev" target="_blank" rel="noopener">Live portfolio <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </div>
+    <ul class="chips rv" aria-label="Social links">
+      <li><a class="chip" href="https://x.com/not_ankit" target="_blank" rel="noopener">X / Twitter <span>@not_ankit</span></a></li>
+      <li><a class="chip" href="https://instagram.com/_ankit_archive" target="_blank" rel="noopener">Instagram <span>@_ankit_archive</span></a></li>
+      <li><a class="chip" href="https://t.me/not_ankit404" target="_blank" rel="noopener">Telegram <span>@not_ankit404</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="foot">
+    <p>© <span id="year">2026</span> Ankit — not_ankit</p>
+    <p><em>// layout preview</em> · designed &amp; built from scratch · <a href="https://github.com/notankit404-dev/notankit404-dev.github.io" target="_blank" rel="noopener">source</a> · <a href="https://gsap.com" target="_blank" rel="noopener">GSAP</a></p>
+  </div>
+</footer>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/SplitText.min.js"></script>
+<script>
+  (function () {
+    'use strict';
+
+    var docEl = document.documentElement;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var hasGsap = !!(window.gsap && window.ScrollTrigger);
+    var Split = window.SplitText;
+
+    var year = document.getElementById('year');
+    if (year) year.textContent = String(new Date().getFullYear());
+
+    /* =========================================================
+       1. Mobile menu
+       ========================================================= */
+    var nav = document.getElementById('nav');
+    var mb = document.getElementById('mb');
+    var menu = document.getElementById('menu');
+
+    function setMenu(open) {
+      menu.classList.toggle('open', open);
+      mb.setAttribute('aria-expanded', String(open));
+      mb.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      document.body.classList.toggle('menu-open', open);
+      if (open) nav.classList.remove('hide');
+    }
+    if (mb && menu) {
+      mb.addEventListener('click', function () { setMenu(!menu.classList.contains('open')); });
+      Array.prototype.forEach.call(menu.querySelectorAll('a'), function (a) {
+        a.addEventListener('click', function () { setMenu(false); });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); mb.focus(); }
+      });
+    }
+
+    /* =========================================================
+       2. Nav hides on scroll down, shows on scroll up
+       ========================================================= */
+    var lastY = window.scrollY || 0;
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY || window.pageYOffset || 0;
+      nav.classList.toggle('is-scrolled', y > 8);
+      if (!menu.classList.contains('open')) {
+        if (y > 160 && y > lastY + 4) nav.classList.add('hide');
+        else if (y < lastY - 4 || y <= 160) nav.classList.remove('hide');
+      }
+      lastY = y;
+    }, { passive: true });
+
+    /* =========================================================
+       3. Copy email button
+       ========================================================= */
+    var copyBtn = document.querySelector('[data-copy]');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var value = copyBtn.getAttribute('data-copy');
+        var done = function () {
+          copyBtn.textContent = 'Copied';
+          window.setTimeout(function () { copyBtn.textContent = 'Copy email'; }, 1800);
+        };
+        var fallback = function () {
+          var t = document.createElement('textarea');
+          t.value = value; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+          document.body.appendChild(t); t.select();
+          try { document.execCommand('copy'); done(); } catch (err) {}
+          document.body.removeChild(t);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(done, fallback);
+        else fallback();
+      });
+    }
+
+    /* =========================================================
+       4. GitHub contribution graph — real data, last ~26 weeks
+       ========================================================= */
+    var graphEl = document.getElementById('graph');
+    var noteEl = document.getElementById('ghNote');
+    var totalEl = document.getElementById('ghTotal');
+    var WEEKS = window.innerWidth < 640 ? 16 : 26; // fewer weeks on phones so the grid fits without scrolling
+
+    function renderGraph(days) {
+      if (!graphEl) return;
+      graphEl.innerHTML = '';
+      days.forEach(function (d, idx) {
+        var cell = document.createElement('i');
+        cell.setAttribute('data-l', String(d.level || 0));
+        cell.style.setProperty('--c', String(Math.floor(idx / 7)));
+        if (d.date) cell.title = d.date + ' — ' + d.count + (d.count === 1 ? ' contribution' : ' contributions');
+        graphEl.appendChild(cell);
+      });
+    }
+
+    // empty placeholder grid while loading (or if the request fails)
+    (function () {
+      var ph = [];
+      for (var i = 0; i < WEEKS * 7; i++) ph.push({ level: 0, count: 0, date: '' });
+      renderGraph(ph);
+    })();
+
+    fetch('https://github-contributions-api.jogruber.de/v4/notankit404-dev?y=last')
+      .then(function (r) { if (!r.ok) throw new Error('bad status'); return r.json(); })
+      .then(function (data) {
+        var all = (data && data.contributions) || [];
+        if (!all.length) throw new Error('empty');
+        var end = new Date(all[all.length - 1].date + 'T00:00:00Z');
+        var start = new Date(end);
+        start.setUTCDate(end.getUTCDate() - (WEEKS * 7 - 1));
+        while (start.getUTCDay() !== 0) start.setUTCDate(start.getUTCDate() - 1); // align to Sunday
+        var days = all.filter(function (d) {
+          var t = new Date(d.date + 'T00:00:00Z');
+          return t >= start && t <= end;
+        });
+        // pad the last week so the grid ends on Saturday
+        var cursor = new Date(end);
+        while (days.length % 7 !== 0) {
+          cursor.setUTCDate(cursor.getUTCDate() + 1);
+          days.push({ date: cursor.toISOString().slice(0, 10), count: 0, level: 0 });
+        }
+        renderGraph(days);
+        var total = days.reduce(function (sum, d) { return sum + (d.count || 0); }, 0);
+        if (totalEl) totalEl.textContent = total + (total === 1 ? ' contribution' : ' contributions');
+        if (noteEl) noteEl.textContent = 'Live from github.com/notankit404-dev · last ' + Math.round(days.length / 7) + ' weeks.';
+      })
+      .catch(function () {
+        if (totalEl) totalEl.textContent = '—';
+        if (noteEl) noteEl.innerHTML = 'Live graph unavailable right now — see <a href="https://github.com/notankit404-dev" target="_blank" rel="noopener">github.com/notankit404-dev</a>.';
+      });
+
+    // squares pop in as a wave when the graph scrolls into view
+    var gbox = document.querySelector('.gbox');
+    if (gbox) {
+      var popIn = function () { graphEl.classList.add('in'); };
+      if ('IntersectionObserver' in window) {
+        var gio = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { popIn(); gio.disconnect(); } });
+        }, { threshold: 0.2 });
+        gio.observe(gbox);
+      } else {
+        popIn();
+      }
+    }
+
+    /* =========================================================
+       5. Reduced motion / no-GSAP fallback: just show everything
+       ========================================================= */
+    function showAll() {
+      Array.prototype.forEach.call(document.querySelectorAll('.rv'), function (el) { el.classList.add('in'); });
+    }
+
+    if (!hasGsap || reduce) {
+      if (reduce || !('IntersectionObserver' in window)) {
+        showAll();
+      } else {
+        var rio = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add('in'); rio.unobserve(en.target); }
+          });
+        }, { rootMargin: '0px 0px -10% 0px' });
+        Array.prototype.forEach.call(document.querySelectorAll('.rv'), function (el) { rio.observe(el); });
+      }
+      return; // no GSAP motion when reduced motion is requested or GSAP is unavailable
+    }
+
+    /* =========================================================
+       6. GSAP motion
+       ========================================================= */
+    docEl.classList.add('gsap');
+    if (Split) gsap.registerPlugin(ScrollTrigger, Split);
+    else gsap.registerPlugin(ScrollTrigger);
+
+    // scroll progress bar
+    gsap.to('#prog', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
+
+    // hero entrance (the headline itself is handled by SplitText below)
+    var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.from('.status-pill', { y: 14, opacity: 0, duration: 0.6 })
+      .from('.hero-meta', { y: 14, opacity: 0, duration: 0.6 }, '-=0.42')
+      .from('.lead', { y: 18, opacity: 0, duration: 0.7 }, 0.56)
+      .from('.hero .cta > *', { y: 16, opacity: 0, duration: 0.6, stagger: 0.06 }, '-=0.5')
+      .from('.hero-stack', { y: 10, opacity: 0, duration: 0.5 }, '-=0.4')
+      .from('.badge', { scale: 0.8, opacity: 0, duration: 0.8, ease: 'back.out(1.4)' }, 0.3);
+
+    window.setTimeout(function () {
+      if (document.visibilityState === 'visible' && tl.progress() === 0) { tl.progress(1); ScrollTrigger.refresh(); }
+    }, 2200);
+
+    /* ---------- SplitText: blur-in hero headline, wave section headings ---------- */
+    if (Split) {
+      var waveEase = function (t) { return 1 - Math.cos(t * Math.PI * 1.5) * Math.pow(1 - t, 1.2); };
+
+      var mountSplit = function (el) {
+        var effect = el.getAttribute('data-split') || 'wave';
+        var duration = parseFloat(el.getAttribute('data-split-duration')) || (effect === 'blur' ? 0.9 : 1.05);
+        var delay = (parseFloat(el.getAttribute('data-split-stagger')) || (effect === 'blur' ? 16 : 22)) / 1000;
+        var trigger = el.getAttribute('data-split-trigger') || 'view';
+        var accent = el.getAttribute('data-split-accent');
+        var em = parseFloat(getComputedStyle(el).fontSize) || 16;
+        var look = effect === 'blur'
+          ? { from: { opacity: 0, filter: 'blur(' + Math.round(em * 1.4) / 10 + 'px)' }, to: { opacity: 1, filter: 'blur(0px)' }, ease: 'power2.out' }
+          : { from: { opacity: 0, y: em * 0.45 }, to: { opacity: 1, y: 0 }, ease: waveEase };
+        var pieces = [];
+        var order = gsap.utils.distribute({ each: delay, from: 'start' });
+
+        /* the hero headline is split inside its line wrappers, so name it explicitly */
+        var lineParts = el.querySelectorAll(':scope > .ln > span');
+        if (lineParts.length) {
+          el.setAttribute('aria-label', Array.prototype.map.call(lineParts, function (part) {
+            return part.textContent.trim();
+          }).join(' '));
+        }
+
+        new Split(el, {
+          type: 'words,chars', smartWrap: true, aria: lineParts.length ? 'none' : 'auto',
+          charsClass: 'split-char', wordsClass: 'split-word', reduceWhiteSpace: false,
+          onSplit: function (self) {
+            pieces = self.chars.length ? self.chars : self.words;
+            order = gsap.utils.distribute({ each: delay, from: 'start' });
+            if (!pieces.length) return;
+            var natural = accent ? pieces.map(function (p) { return getComputedStyle(p).color; }) : null;
+            var vars = {};
+            if (trigger !== 'load') vars.scrollTrigger = { trigger: el, start: 'top 86%', once: true, fastScrollEnd: true, anticipatePin: 0.4 };
+
+            var intro = gsap.timeline(vars);
+            intro.fromTo(
+              pieces,
+              Object.assign({}, look.from, { willChange: 'transform, opacity, filter' }),
+              Object.assign({}, look.to, { duration: duration, ease: look.ease, stagger: order, immediateRender: true }),
+              0
+            );
+            if (natural) {
+              intro.fromTo(pieces, { color: accent }, {
+                color: function (i) { return natural[i]; },
+                duration: duration * 0.7, ease: 'power1.inOut', stagger: order, immediateRender: true
+              }, duration * 0.3);
+            }
+            intro.set(pieces, { clearProps: natural ? 'transform,filter,willChange,color' : 'transform,filter,willChange' });
+
+            /* stall failsafe: never leave an on-screen heading blurred or hidden */
+            var box = el.getBoundingClientRect();
+            if (trigger === 'load' || (box.top < window.innerHeight && box.bottom > 0)) {
+              window.setTimeout(function () {
+                if (document.visibilityState === 'visible' && intro.progress() === 0) intro.progress(1);
+              }, 2400);
+            }
+          }
+        });
+      };
+
+      Array.prototype.forEach.call(document.querySelectorAll('[data-split]'), mountSplit);
+    }
+
+    /* ---------- About: words light up as you scroll ---------- */
+    var fill = document.getElementById('fill');
+    if (fill) {
+      var words = [];
+      var walker = document.createTreeWalker(fill, NodeFilter.SHOW_TEXT, null, false);
+      var textNodes = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode);
+      textNodes.forEach(function (node) {
+        var parent = node.parentNode;
+        var isKey = !!(parent && parent.closest && parent.closest('.k'));
+        var frag = document.createDocumentFragment();
+        node.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var span = document.createElement('span');
+          span.className = 'w' + (isKey ? ' k' : '');
+          span.textContent = part;
+          frag.appendChild(span);
+          words.push(span);
+        });
+        parent.replaceChild(frag, node);
+      });
+      docEl.classList.add('fill-ready');
+
+      var fillTl = gsap.timeline({
+        scrollTrigger: { trigger: fill, start: 'top 80%', end: 'bottom 45%', scrub: 0.4 }
+      });
+      words.forEach(function (word, i) {
+        fillTl.to(word, { color: word.classList.contains('k') ? '#B9FF3C' : '#EDEEE9', duration: 0.5, ease: 'none' }, i * 0.12);
+      });
+    }
+
+    /* ---------- scroll reveals ---------- */
+    gsap.utils.toArray('.rv').forEach(function (el) {
+      gsap.fromTo(el, { y: 26, opacity: 0 }, {
+        y: 0, opacity: 1, duration: 0.9, ease: 'power3.out',
+        delay: (parseFloat(el.getAttribute('data-d')) || 0) / 1000,
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        onStart: function () { el.classList.add('in'); },
+        onComplete: function () { el.classList.add('in'); gsap.set(el, { clearProps: 'transform,opacity' }); }
+      });
+    });
+
+    /* ---------- stats count up once visible ---------- */
+    gsap.utils.toArray('[data-count]').forEach(function (el) {
+      var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+      var pad = el.getAttribute('data-pad') === 'true';
+      var fmt = function (n) { return pad && n < 10 ? '0' + n : String(n); };
+      var box = { value: 0 };
+      gsap.to(box, {
+        value: target, duration: 1.5, ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+        onUpdate: function () { el.textContent = fmt(Math.round(box.value)); },
+        onComplete: function () { el.textContent = fmt(target); }
+      });
+    });
+
+    /* ---------- desktop only: 3D tilt on work cards + magnetic pills ---------- */
+    if (finePointer) {
+      gsap.utils.toArray('.wk:not(.ghost)').forEach(function (card) {
+        var rx = gsap.quickTo(card, 'rotationX', { duration: 0.5, ease: 'power2.out' });
+        var ry = gsap.quickTo(card, 'rotationY', { duration: 0.5, ease: 'power2.out' });
+        card.addEventListener('pointermove', function (e) {
+          var r = card.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width - 0.5;
+          var py = (e.clientY - r.top) / r.height - 0.5;
+          rx(-py * 6);
+          ry(px * 6);
+        });
+        card.addEventListener('pointerleave', function () { rx(0); ry(0); });
+      });
+
+      gsap.utils.toArray('.pill').forEach(function (btn) {
+        if (btn.closest('.menu') || btn.classList.contains('nav-cta')) return;
+        var xTo = gsap.quickTo(btn, 'x', { duration: 0.5, ease: 'power3.out' });
+        var yTo = gsap.quickTo(btn, 'y', { duration: 0.5, ease: 'power3.out' });
+        btn.addEventListener('pointermove', function (e) {
+          var r = btn.getBoundingClientRect();
+          xTo((e.clientX - (r.left + r.width / 2)) * 0.22);
+          yTo((e.clientY - (r.top + r.height / 2)) * 0.3);
+        });
+        btn.addEventListener('pointerleave', function () { xTo(0); yTo(0); });
+      });
+    }
+  })();
+</script>
+</body>
+</html>

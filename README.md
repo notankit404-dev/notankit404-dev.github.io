@@ -43,6 +43,7 @@ Open `index.html` in a browser — no build step, no install.
 ```
 index.html                # the whole site (HTML + CSS + tiny JS)
 favicon.svg               # signal-green "A" mark
+preview.html              # alternate layout preview (noindex, not linked from the live site)
 package.json              # tracks gsap 3.15.1 (vendored files are copied from it)
 assets/
   og.jpg                  # 1200×630 social sharing preview

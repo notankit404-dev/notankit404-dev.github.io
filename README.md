@@ -2,22 +2,29 @@
 
 The personal portfolio of **Ankit** (`not_ankit`) — live at **https://notankit404-dev.github.io/**.
 
-A single-file, dependency-free static site with a **dark neon / futuristic** design system:
+A single-file, dependency-free static site with an **Ink & Signal** design system:
 
-- **Palette** — deep space navy `#05060D`, electric cyan `#22D3EE`, blue `#4D8DFF`, violet `#8B5CF6`, pink `#E879F9`
-- **Typography** — Space Grotesk (headings), Inter (body), JetBrains Mono (labels & terminal)
-- **Atmosphere** — drifting aurora orbs, a fading perspective grid, glass HUD panels and gradient-glow borders
-- **Motion** — scroll-triggered reveals via `IntersectionObserver`, gradient shimmer, marquee ticker, active-nav highlighting; all disabled for `prefers-reduced-motion`
-- **Accessibility** — skip link, visible cyan focus rings, semantic landmarks, `aria-current` navigation, high-contrast text
-- **Responsive** — tuned for 375px, 680px, 1020px and 1440px
+- **Palette** — near-black `#08090A` surfaces, warm off-white `#EDEEE9` type, one signal-green accent `#B9FF3C`
+- **Typography** — Space Grotesk (display), Inter (body), JetBrains Mono (labels, terminal)
+- **Atmosphere** — hairline grid fading from the top, fine film grain, flat ink panels with 1px hairlines. No glow, no gradient text, no neon.
+- **Motion** — GSAP 3 + ScrollTrigger (vendored locally in `assets/vendor/`, no CDN):
+  - masked line-by-line hero headline reveal
+  - staggered hero entrance and snapshot panel
+  - numbers count up in the snapshot panel
+  - section reveals on scroll
+  - scroll progress line
+  - a stall failsafe so the hero can never stay hidden if the render loop is throttled
+  - full `prefers-reduced-motion` fallback to static content
+- **Accessibility** — skip link, signal-green focus rings, semantic landmarks, `aria-current` navigation, labelled icon-only controls, contrast-checked text
+- **Responsive** — verified with no horizontal overflow from 320px through 1440px
 - **SEO** — canonical URL, Open Graph + Twitter card metadata, 1200×630 share image, JSON-LD `Person` schema, SVG favicon and Apple touch icon
 
 ## Sections
 
 | Section | What's inside |
 | --- | --- |
-| Hero | Status pill, gradient headline, glass HUD terminal with live stats |
-| Work | 3 selected builds — not_ankit, wallwiddy and this site's source |
+| Hero | Status pill, masked gradient-free headline, terminal snapshot panel with live stats |
+| Work | 3 builds — not_ankit, wallwiddy and this site (with a design-token preview) |
 | Now | What I'm building, learning and studying |
 | About | Story, location, focus and availability |
 | Journey | Learning path with honest status labels (shipped / live / learning) |
@@ -26,17 +33,22 @@ A single-file, dependency-free static site with a **dark neon / futuristic** des
 
 ## Run locally
 
-Open `index.html` in a browser — no build step, no dependencies.
+Open `index.html` in a browser — no build step, no install.
 
 ## Structure
 
 ```
 index.html                # the whole site (HTML + CSS + tiny JS)
-favicon.svg               # neon gradient "A" monogram
+favicon.svg               # signal-green "A" mark
 assets/
   og.jpg                  # 1200×630 social sharing preview
   apple-touch-icon.png    # 180×180 home-screen icon
+  vendor/
+    gsap.min.js           # GSAP 3.15.1
+    ScrollTrigger.min.js  # GSAP ScrollTrigger 3.15.1
 ```
+
+GSAP is free to use under the [GreenSock standard license](https://gsap.com/standard-license) (now free for everyone, including commercial work).
 
 ## Deploying
 

@@ -36,11 +36,14 @@ A single-file, dependency-free static site with an **Ink & Signal** design syste
 
 Open `index.html` in a browser — no build step, no install.
 
+`package.json` only tracks `gsap` (installed with `npm install gsap`). The site itself loads the copies in `assets/vendor/`, which are byte-identical to `node_modules/gsap/dist/gsap.min.js`, `ScrollTrigger.min.js` and `SplitText.min.js` — no bundler, no CDN. `node_modules/` is git-ignored.
+
 ## Structure
 
 ```
 index.html                # the whole site (HTML + CSS + tiny JS)
 favicon.svg               # signal-green "A" mark
+package.json              # tracks gsap 3.15.1 (vendored files are copied from it)
 assets/
   og.jpg                  # 1200×630 social sharing preview
   apple-touch-icon.png    # 180×180 home-screen icon

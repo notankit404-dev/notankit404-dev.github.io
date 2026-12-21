@@ -6,17 +6,21 @@ A single-file, dependency-free static site with an **Ink & Signal** design syste
 
 - **Palette** — near-black `#08090A` surfaces, warm off-white `#EDEEE9` type, one signal-green accent `#B9FF3C`
 - **Typography** — Space Grotesk (display), Inter (body), JetBrains Mono (labels, terminal)
-- **Atmosphere** — hairline grid fading from the top, fine film grain, flat ink panels with 1px hairlines. No glow, no gradient text, no neon.
+- **Atmosphere** — flat ink surfaces and hairline borders, one signal accent, generous Space Grotesk display type. No glow, no gradient text, no drop shadows.
+- **Mark** — the notankit404 zigzag in a signal-green rounded tile (header logo, favicon, Apple touch icon)
 - **Motion** — GSAP 3 + ScrollTrigger + SplitText (vendored locally in `assets/vendor/`, no CDN):
   - blur-in hero headline: SplitText sharpens each of the 36 characters from `blur(≈12px)` + transparent to crisp, staggered 16ms left to right (`data-split="blur"`, 0.9s)
-  - staggered hero entrance (status pill, eyebrow, lead, actions, stack) and snapshot panel
-  - numbers count up in the snapshot panel
-  - section reveals on scroll
-  - SplitText character motion on headings — the [React Bits SplitText](https://reactbits.dev/text-animations/split-text) behaviour ported to vanilla JS (`data-split`, `data-split-hover`, `data-split-accent`): wave/rise/fade/blur/flip/pop/skew entrances, sweep-in accent colour, and spring-based `lift` / `wave` hover on fine pointers. The hero uses `blur` + hover `lift`; section headings use `wave`
-  - scroll progress line
-  - a stall failsafe so the hero can never stay hidden if the render loop is throttled
-  - full `prefers-reduced-motion` fallback to static content (SplitText is skipped entirely)
-- **Accessibility** — skip link, signal-green focus rings, semantic landmarks, `aria-current` navigation, labelled icon-only controls, contrast-checked text
+  - staggered hero entrance (status pill, meta, lead, pills, stack, rotating badge)
+  - section headings animate in with SplitText wave / rise (`data-split="wave"`) and the contact heading sweeps through the lime accent
+  - About paragraph fills word by word as you scroll — key words land in signal green
+  - "What I do" cards stack on scroll; Work cards wipe in signal green from the bottom on hover, rotate their arrow and tilt in 3D; pill buttons are magnetic on fine pointers
+  - two opposite-direction word marquees (pause on hover)
+  - stats count up when they enter the viewport
+  - real GitHub contribution graph (last 27 weeks on desktop, 17 on phones, fetched from the public jogruber contributions API with a fallback link) pops in square by square
+  - scroll progress line; header hides on scroll down and returns on scroll up
+  - stall failsafes so the hero and headings can never stay hidden if the render loop is throttled
+  - full `prefers-reduced-motion` fallback to static content (SplitText and all GSAP motion skipped)
+- **Accessibility** — skip link, signal-green focus rings, semantic landmarks, full-screen mobile menu with `aria-expanded` / Escape close, labelled icon-only controls, contrast-checked text
 - **Responsive** — verified with no horizontal overflow from 320px through 1440px
 - **SEO** — canonical URL, Open Graph + Twitter card metadata, 1200×630 share image, JSON-LD `Person` schema, SVG favicon and Apple touch icon
 
@@ -24,13 +28,14 @@ A single-file, dependency-free static site with an **Ink & Signal** design syste
 
 | Section | What's inside |
 | --- | --- |
-| Hero | Status pill, blur-in headline, terminal snapshot panel with live stats |
-| Work | 3 builds — not_ankit, wallwiddy and this site (with a design-token preview) |
-| Now | What I'm building, learning and studying |
-| About | Story, location, focus and availability |
-| Journey | Learning path with honest status labels (shipped / live / learning) |
-| Skills | Frontend, Mobile & PWA, Design, Platform + currently-learning strip |
-| Contact | Email with copy button, GitHub, live portfolio and social links |
+| Hero | Status pill, blur-in headline, lead, pill buttons, stack line, rotating circular badge |
+| Marquee | Two scrolling word rows in opposite directions |
+| About | Word-by-word scroll-fill paragraph with lime key words |
+| What I do | Four sticky stacking cards — Frontend, Mobile & PWA, Design, Platform |
+| Work | not_ankit, wallwiddy, this site and a "More on GitHub" card with lime wipe hover + 3D tilt |
+| Stats | 03 Builds · 03 Live · 02 Public repos · ∞ Ideas, counting up |
+| GitHub | Profile card, real links, live contributions graph |
+| Contact | Giant mailto email, copy email button, GitHub / live portfolio pills, social chips |
 
 ## Run locally
 
@@ -41,9 +46,9 @@ Open `index.html` in a browser — no build step, no install.
 ## Structure
 
 ```
-index.html                # the whole site (HTML + CSS + tiny JS)
-favicon.svg               # signal-green "A" mark
-preview.html              # alternate layout preview (noindex, not linked from the live site)
+index.html                # the whole site (HTML + CSS + vanilla JS)
+favicon.svg               # signal-green tile with the notankit404 zigzag mark
+preview.html              # redirects to / (the old preview URL)
 package.json              # tracks gsap 3.15.1 (vendored files are copied from it)
 assets/
   og.jpg                  # 1200×630 social sharing preview

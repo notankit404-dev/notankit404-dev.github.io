@@ -7,14 +7,15 @@ A single-file, dependency-free static site with an **Ink & Signal** design syste
 - **Palette** — near-black `#08090A` surfaces, warm off-white `#EDEEE9` type, one signal-green accent `#B9FF3C`
 - **Typography** — Space Grotesk (display), Inter (body), JetBrains Mono (labels, terminal)
 - **Atmosphere** — hairline grid fading from the top, fine film grain, flat ink panels with 1px hairlines. No glow, no gradient text, no neon.
-- **Motion** — GSAP 3 + ScrollTrigger (vendored locally in `assets/vendor/`, no CDN):
+- **Motion** — GSAP 3 + ScrollTrigger + SplitText (vendored locally in `assets/vendor/`, no CDN):
   - masked line-by-line hero headline reveal
   - staggered hero entrance and snapshot panel
   - numbers count up in the snapshot panel
   - section reveals on scroll
+  - SplitText character motion on headings — the [React Bits SplitText](https://reactbits.dev/text-animations/split-text) behaviour ported to vanilla JS (`data-split`, `data-split-hover`, `data-split-accent`): wave/rise/fade/blur/flip/pop/skew entrances, sweep-in accent colour, and spring-based `lift` / `wave` hover on fine pointers. The hero keeps its CSS line masks and gets hover `lift` on single characters
   - scroll progress line
   - a stall failsafe so the hero can never stay hidden if the render loop is throttled
-  - full `prefers-reduced-motion` fallback to static content
+  - full `prefers-reduced-motion` fallback to static content (SplitText is skipped entirely)
 - **Accessibility** — skip link, signal-green focus rings, semantic landmarks, `aria-current` navigation, labelled icon-only controls, contrast-checked text
 - **Responsive** — verified with no horizontal overflow from 320px through 1440px
 - **SEO** — canonical URL, Open Graph + Twitter card metadata, 1200×630 share image, JSON-LD `Person` schema, SVG favicon and Apple touch icon
@@ -46,6 +47,7 @@ assets/
   vendor/
     gsap.min.js           # GSAP 3.15.1
     ScrollTrigger.min.js  # GSAP ScrollTrigger 3.15.1
+    SplitText.min.js      # GSAP SplitText 3.15.1 (free since 3.13)
 ```
 
 GSAP is free to use under the [GreenSock standard license](https://gsap.com/standard-license) (now free for everyone, including commercial work).

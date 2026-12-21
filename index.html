@@ -183,6 +183,11 @@
     .js .reveal.in { opacity: 1; transform: none; }
     .gsap .reveal { transition: none; }
 
+    /* ---------- SplitText ---------- */
+    .split-word, .split-char { display: inline-block; }
+    .split-char { transform-origin: 50% 100%; backface-visibility: hidden; }
+    .split-clip .split-word { overflow: hidden; padding: 0.08em 0; margin: -0.08em 0; }
+
     /* ---------- Header ---------- */
     .site-header {
       position: fixed;
@@ -365,7 +370,7 @@
     h1 {
       font-family: var(--sans);
       font-weight: 700;
-      font-size: clamp(36px, 8.8vw, 92px);
+      font-size: clamp(36px, 8.8vw, 90px);
       line-height: 1;
       letter-spacing: -0.045em;
       color: var(--text);
@@ -374,10 +379,10 @@
     h1 .line {
       display: block;
       overflow: hidden;
-      padding: 0.14em 0 0.2em;
-      margin: -0.14em 0 -0.2em;
+      padding: 0.22em 0 0.2em;
+      margin: -0.22em 0 -0.2em;
     }
-    h1 .line > span { display: block; will-change: transform; }
+    h1 .line > span { display: block; white-space: nowrap; will-change: transform; }
     .gsap h1 .line > span { transform: translateY(115%); }
     .sig { color: var(--signal); font-style: normal; }
 
@@ -1219,6 +1224,10 @@
     }
 
     /* ---------- Responsive ---------- */
+    /* two-column hero is narrow between the grid and container caps — scale the headline to fit its column */
+    @media (min-width: 1021px) and (max-width: 1220px) {
+      h1 { font-size: clamp(36px, 7.3vw, 90px); }
+    }
     @media (max-width: 1020px) {
       .hero-grid { grid-template-columns: 1fr; gap: 40px; }
       .hud { max-width: 520px; }
@@ -1334,11 +1343,7 @@
         <div class="hero-copy reveal">
           <p class="status-pill"><i aria-hidden="true"></i><b>AVAILABLE</b> — open to interesting projects</p>
           <p class="eyebrow">Developer <span>/</span> Designer <span>/</span> Assam, India</p>
-          <h1 id="hero-title">
-            <span class="line"><span>I build fast,</span></span>
-            <span class="line"><span><em class="sig">futuristic</em> web</span></span>
-            <span class="line"><span>experiences.</span></span>
-          </h1>
+          <h1 id="hero-title" data-split="none" data-split-hover="lift"><span class="line"><span>I build fast,</span></span><span class="line"><span><em class="sig">futuristic</em> web</span></span><span class="line"><span>experiences.</span></span></h1>
           <p class="lead">I'm Ankit — <strong>not_ankit</strong> online. I design and build fast, futuristic web interfaces and installable apps, from the first pixel to the deployment.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#work">
@@ -1403,7 +1408,7 @@
       <div class="container">
         <header class="section-head reveal">
           <p class="section-kicker">01 — Selected work</p>
-          <h2 id="work-title">Things I've designed &amp; <span class="sig">shipped.</span></h2>
+          <h2 id="work-title" data-split="wave">Things I've designed &amp; <span class="sig">shipped.</span></h2>
           <p class="section-lead">Live products I designed, built and shipped myself.</p>
         </header>
 
@@ -1515,7 +1520,7 @@
       <div class="container">
         <header class="section-head reveal">
           <p class="section-kicker">02 — Right now</p>
-          <h2 id="now-title">What I'm <span class="sig">working on.</span></h2>
+          <h2 id="now-title" data-split="wave">What I'm <span class="sig">working on.</span></h2>
         </header>
         <div class="now-grid reveal">
           <article class="now-card">
@@ -1542,7 +1547,7 @@
       <div class="container about-grid">
         <div class="about-aside reveal">
           <p class="section-kicker">03 — About</p>
-          <h2 id="about-title">Half engineer,<br>half <span class="sig">designer.</span></h2>
+          <h2 id="about-title" data-split="wave">Half engineer, <br>half <span class="sig">designer.</span></h2>
         </div>
         <div class="about-copy reveal">
           <p class="about-lead">I'm Ankit, from Assam, India. I build frontends that feel good to use, tinker with Android, and take notes on everything I learn along the way.</p>
@@ -1562,7 +1567,7 @@
       <div class="container">
         <header class="section-head reveal">
           <p class="section-kicker">04 — Journey</p>
-          <h2 id="journey-title">The path <span class="sig">so far.</span></h2>
+          <h2 id="journey-title" data-split="wave">The path <span class="sig">so far.</span></h2>
           <p class="section-lead">No invented milestones — just what I've actually built and what I'm learning now.</p>
         </header>
         <ol class="journey reveal">
@@ -1596,7 +1601,7 @@
       <div class="container">
         <header class="section-head reveal">
           <p class="section-kicker">05 — Skills</p>
-          <h2 id="toolkit-title">The stack behind <span class="sig">the pixels.</span></h2>
+          <h2 id="toolkit-title" data-split="wave">The stack behind <span class="sig">the pixels.</span></h2>
         </header>
 
         <div class="tool-grid reveal">
@@ -1669,7 +1674,7 @@
       <div class="container">
         <div class="contact-panel reveal">
           <p class="section-kicker">06 — Contact</p>
-          <h2 id="contact-title">Let's build something <span class="sig">futuristic.</span></h2>
+          <h2 id="contact-title" data-split="wave" data-split-accent="#B9FF3C">Let's build something <span class="sig">futuristic.</span></h2>
           <p class="section-lead">I'm available for interesting collaborations and side quests. Find my code on GitHub or explore the full live portfolio.</p>
           <div class="contact-email">
             <a class="mail" href="mailto:not.ankit404@gmail.com">not.ankit404@gmail.com</a>
@@ -1704,6 +1709,7 @@
 
   <script src="assets/vendor/gsap.min.js"></script>
   <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/SplitText.min.js"></script>
   <script>
     (function () {
       'use strict';
@@ -1727,15 +1733,19 @@
         gsap.registerPlugin(ScrollTrigger);
         docEl.classList.add('gsap');
 
-        var heroCopy = document.querySelector('.hero-copy');
-        if (heroCopy) gsap.set(heroCopy, { opacity: 1, y: 0 });
+        /* the CSS fallback hides .reveal; mark the two hero blocks revealed, or .from() would tween to the hidden state */
+        Array.prototype.forEach.call(document.querySelectorAll('.hero-copy, .hud'), function (el) {
+          el.classList.add('in');
+          gsap.set(el, { opacity: 1, y: 0 });
+        });
 
-        gsap.set('h1 .line > span', { yPercent: 115 });
+        /* y: 0 matters: without it GSAP keeps the 103.5px offset it reads from the CSS mask and the hero re-hides when the tween ends */
+        gsap.set('h1 .line > span', { yPercent: 115, y: 0 });
 
         var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
         tl.from('.status-pill', { y: 14, opacity: 0, duration: 0.6 })
           .from('.eyebrow', { y: 14, opacity: 0, duration: 0.6 }, '-=0.44')
-          .to('h1 .line > span', { yPercent: 0, duration: 1.1, stagger: 0.08, ease: 'power4.out' }, '-=0.52')
+          .to('h1 .line > span', { yPercent: 0, y: 0, duration: 1.1, stagger: 0.08, ease: 'power4.out' }, '-=0.52')
           .from('.lead', { y: 18, opacity: 0, duration: 0.7 }, '-=0.78')
           .from('.hero-actions > *', { y: 16, opacity: 0, duration: 0.6, stagger: 0.06 }, '-=0.52')
           .from('.hero-stack span', { y: 10, opacity: 0, duration: 0.5, stagger: 0.04 }, '-=0.46')
@@ -1748,6 +1758,227 @@
             ScrollTrigger.refresh();
           }
         }, 2200);
+
+
+        /* ---------- SplitText: React Bits-style text motion, ported to vanilla ---------- */
+        var Split = window.SplitText;
+        if (Split) {
+          gsap.registerPlugin(Split);
+
+          var waveEase = function (t) { return 1 - Math.cos(t * Math.PI * 1.5) * Math.pow(1 - t, 1.2); };
+
+          var splitLook = function (name, em) {
+            switch (name) {
+              case 'fade':
+                return { from: { opacity: 0 }, to: { opacity: 1 }, ease: 'power2.inOut' };
+              case 'blur':
+                return {
+                  from: { opacity: 0, filter: 'blur(' + Math.round(em * 1.4) / 10 + 'px)' },
+                  to: { opacity: 1, filter: 'blur(0px)' },
+                  ease: 'power2.out'
+                };
+              case 'flip':
+                return {
+                  from: { transformPerspective: em * 6, transformOrigin: '50% 100%', opacity: 0, rotationX: -90 },
+                  to: { transformPerspective: em * 6, transformOrigin: '50% 100%', opacity: 1, rotationX: 0 },
+                  ease: 'power3.out'
+                };
+              case 'pop':
+                return { from: { opacity: 0, scale: 0 }, to: { opacity: 1, scale: 1 }, ease: 'back.out(1.6)' };
+              case 'skew':
+                return {
+                  from: { transformOrigin: '50% 100%', opacity: 0, x: -em * 0.4, skewX: -24 },
+                  to: { transformOrigin: '50% 100%', opacity: 1, x: 0, skewX: 0 },
+                  ease: 'expo.out'
+                };
+              case 'wave':
+                return { from: { opacity: 0, y: em * 0.45 }, to: { opacity: 1, y: 0 }, ease: waveEase };
+              default:
+                return { from: { opacity: 0, y: 40 }, to: { opacity: 1, y: 0 }, ease: 'power3.out' };
+            }
+          };
+
+          var mountSplit = function (el) {
+            var effect = el.getAttribute('data-split') || 'rise';
+            var duration = parseFloat(el.getAttribute('data-split-duration')) || 1.05;
+            var delay = (parseFloat(el.getAttribute('data-split-stagger')) || 22) / 1000;
+            var staggerFrom = el.getAttribute('data-split-from') || 'start';
+            var accent = el.getAttribute('data-split-accent');
+            var hover = el.getAttribute('data-split-hover') || 'none';
+            var trigger = el.getAttribute('data-split-trigger') || 'view';
+            var em = parseFloat(getComputedStyle(el).fontSize) || 16;
+            var look = splitLook(effect, em);
+            var order = gsap.utils.distribute({ each: delay, from: staggerFrom });
+            var pieces = [];
+            var centers = null;
+            var springs = [];
+            var kicks = [];
+            var raf = 0;
+            var last = 0;
+            var revealed = false;
+            var pointer = { x: 0, y: 0, inside: false };
+            var lift = em * 0.16;
+            var STIFFNESS = 180;
+            var DAMPING = 19;
+            var KICK = 0.026;
+            var hoverLift = hover === 'lift';
+            var hoverWave = hover === 'wave';
+
+            /* the hero headline is split inside its three line masks, so name it explicitly */
+            var lineParts = el.querySelectorAll(':scope > .line > span');
+            if (lineParts.length) {
+              el.setAttribute('aria-label', Array.prototype.map.call(lineParts, function (part) {
+                return part.textContent.trim();
+              }).join(' '));
+            }
+
+            var reveal = function (initial, vars, natural) {
+              var tl = gsap.timeline(vars);
+              tl.fromTo(
+                pieces,
+                Object.assign({}, look.from, { willChange: 'transform, opacity' }),
+                Object.assign({}, look.to, { duration: duration, ease: look.ease, stagger: order, immediateRender: initial }),
+                0
+              );
+              if (natural) {
+                tl.fromTo(
+                  pieces,
+                  { color: accent },
+                  {
+                    color: function (i) { return natural[i]; },
+                    duration: duration * 0.7,
+                    ease: 'power1.inOut',
+                    stagger: order,
+                    immediateRender: initial
+                  },
+                  duration * 0.3
+                );
+              }
+              tl.set(pieces, { clearProps: natural ? 'transform,filter,willChange,color' : 'transform,filter,willChange' });
+              return tl;
+            };
+
+            new Split(el, {
+              type: 'words,chars',
+              smartWrap: true,
+              aria: lineParts.length ? 'none' : 'auto',
+              charsClass: 'split-char',
+              wordsClass: 'split-word',
+              reduceWhiteSpace: false,
+              onSplit: function (self) {
+                pieces = self.chars.length ? self.chars : self.words.length ? self.words : self.lines;
+                order = gsap.utils.distribute({ each: delay, from: staggerFrom });
+                centers = null;
+                springs.length = 0;
+                kicks.length = 0;
+                if (effect === 'none' || !pieces.length) {
+                  revealed = true;
+                  return;
+                }
+                if (hover === 'none' && (effect === 'rise' || effect === 'fade')) el.classList.add('split-clip');
+                var natural = accent ? pieces.map(function (p) { return getComputedStyle(p).color; }) : null;
+                var vars = {
+                  onComplete: function () { revealed = true; }
+                };
+                if (trigger !== 'load') {
+                  vars.scrollTrigger = { trigger: el, start: 'top 86%', once: true, fastScrollEnd: true, anticipatePin: 0.4 };
+                }
+                reveal(true, vars, natural);
+              }
+            });
+
+            /* pointer springs (lift / wave) — fine pointers only */
+            var finePointer = hover !== 'none' && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            if (!finePointer) return;
+
+            var measure = function () {
+              var box = el.getBoundingClientRect();
+              centers = pieces.map(function (node, i) {
+                var rect = node.getBoundingClientRect();
+                return {
+                  x: rect.left + rect.width / 2 - box.left,
+                  y: rect.top + rect.height / 2 - box.top - (springs[i] ? springs[i].y : 0)
+                };
+              });
+            };
+
+            var tick = function (now) {
+              raf = 0;
+              var dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
+              last = now;
+              var spots = hoverLift && pointer.inside && revealed ? centers : null;
+              var radius = em * 1.15;
+              var moving = false;
+              for (var k = kicks.length - 1; k >= 0; k--) {
+                if (now < kicks[k].at) continue;
+                var ks = springs[kicks[k].index];
+                if (ks) ks.v -= kicks[k].velocity;
+                kicks.splice(k, 1);
+              }
+              pieces.forEach(function (node, i) {
+                var spring = springs[i] || (springs[i] = { y: 0, v: 0 });
+                var spot = spots ? spots[i] : null;
+                var target = 0;
+                if (spot) {
+                  var dx = (spot.x - pointer.x) / radius;
+                  var dy = (spot.y - pointer.y) / (radius * 1.4);
+                  target = -lift * Math.exp(-(dx * dx + dy * dy) * 0.5);
+                }
+                spring.v += (STIFFNESS * (target - spring.y) - DAMPING * spring.v) * dt;
+                spring.y += spring.v * dt;
+                if (Math.abs(target - spring.y) < 0.02 && Math.abs(spring.v) < 0.05) {
+                  spring.y = target;
+                  spring.v = 0;
+                } else {
+                  moving = true;
+                }
+                node.style.translate = Math.abs(spring.y) > 0.01 ? '0 ' + spring.y.toFixed(2) + 'px' : '';
+              });
+              if (moving || kicks.length) raf = requestAnimationFrame(tick);
+            };
+
+            var wake = function () {
+              if (raf) return;
+              last = performance.now();
+              raf = requestAnimationFrame(tick);
+            };
+
+            var locate = function (e) {
+              var box = el.getBoundingClientRect();
+              pointer.x = e.clientX - box.left;
+              pointer.y = e.clientY - box.top;
+            };
+
+            el.addEventListener('pointerenter', function (e) {
+              locate(e);
+              pointer.inside = true;
+              if (!revealed || !pieces.length) return;
+              measure();
+              if (hoverWave) {
+                var t = performance.now();
+                var speed = em * 9;
+                var velocity = (em * 0.16) / KICK;
+                centers.forEach(function (center, index) {
+                  kicks.push({ index: index, velocity: velocity, at: t + (Math.abs(center.x - pointer.x) / speed) * 1000 });
+                });
+              }
+              wake();
+            });
+            el.addEventListener('pointermove', function (e) {
+              locate(e);
+              pointer.inside = true;
+              if (!revealed || !hoverLift || !pieces.length) return;
+              if (!centers) measure();
+              wake();
+            });
+            el.addEventListener('pointerleave', function () {
+              pointer.inside = false;
+              wake();
+            });
+          };
+
+          Array.prototype.forEach.call(document.querySelectorAll('[data-split]'), mountSplit);
+        }
 
         /* count the snapshot numbers up once */
         Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), function (el) {

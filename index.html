@@ -36,7 +36,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script>document.documentElement.classList.add('js');</script>
+<script>
+  document.documentElement.classList.add('js');
+  try {
+    if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('motion-wait');
+      window.setTimeout(function () { document.documentElement.classList.remove('motion-wait'); }, 4000);
+    }
+  } catch (e) {}
+</script>
 <style>
   /* ==========================================================================
      Layout preview — "Ink & Signal" stays, new sections & motion from the brief
@@ -86,6 +94,8 @@
     scroll-behavior: smooth;
     scroll-padding-top: 96px;
     -webkit-text-size-adjust: 100%;
+    /* no rubber-band / pull-to-refresh reloads when flinging back to the top */
+    overscroll-behavior-y: none;
   }
 
   body {
@@ -130,6 +140,19 @@
   .js .rv { opacity: 0; transform: translateY(22px); transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); transition-delay: calc(var(--d, 0) * 1ms); }
   .js .rv.in { opacity: 1; transform: none; }
   .gsap .rv { transition: none; }
+
+  /* Hold the hero intro pieces back from the very first paint (class set in <head>)
+     so a slow connection can never flash the finished page and then replay the
+     entrance like a second load. Cleared by the motion script, or after 4s. */
+  @media (prefers-reduced-motion: no-preference) {
+    html.motion-wait .hero .status-pill,
+    html.motion-wait .hero .hero-meta,
+    html.motion-wait .hero .lead,
+    html.motion-wait .hero .cta > *,
+    html.motion-wait .hero .hero-stack,
+    html.motion-wait .hero .badge,
+    html.motion-wait #hero-title { opacity: 0; }
+  }
 
   /* ---------- SplitText ---------- */
   .split-word, .split-char { display: inline-block; }
@@ -810,8 +833,8 @@
   </div>
 </footer>
 
-<script src="assets/vendor/gsap.min.js"></script>
-<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/gsap.min.js" onerror="document.documentElement.classList.remove('motion-wait')"></script>
+<script src="assets/vendor/ScrollTrigger.min.js" onerror="document.documentElement.classList.remove('motion-wait')"></script>
 <script src="assets/vendor/SplitText.min.js"></script>
 <script>
   (function () {
@@ -961,6 +984,7 @@
        5. Reduced motion / no-GSAP fallback: just show everything
        ========================================================= */
     function showAll() {
+      docEl.classList.remove('motion-wait');
       Array.prototype.forEach.call(document.querySelectorAll('.rv'), function (el) { el.classList.add('in'); });
     }
 
@@ -975,6 +999,7 @@
         }, { rootMargin: '0px 0px -10% 0px' });
         Array.prototype.forEach.call(document.querySelectorAll('.rv'), function (el) { rio.observe(el); });
       }
+      docEl.classList.remove('motion-wait');
       return; // no GSAP motion when reduced motion is requested or GSAP is unavailable
     }
 
@@ -990,18 +1015,19 @@
 
     // hero entrance (the headline itself is handled by SplitText below)
     var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.from('.status-pill', { y: 14, opacity: 0, duration: 0.6 })
-      .from('.hero-meta', { y: 14, opacity: 0, duration: 0.6 }, '-=0.42')
-      .from('.lead', { y: 18, opacity: 0, duration: 0.7 }, 0.56)
-      .from('.hero .cta > *', { y: 16, opacity: 0, duration: 0.6, stagger: 0.06 }, '-=0.5')
-      .from('.hero-stack', { y: 10, opacity: 0, duration: 0.5 }, '-=0.4')
-      .from('.badge', { scale: 0.8, opacity: 0, duration: 0.8, ease: 'back.out(1.4)' }, 0.3);
+    tl.fromTo('.status-pill', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 })
+      .fromTo('.hero-meta', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, '-=0.42')
+      .fromTo('.lead', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7 }, 0.56)
+      .fromTo('.hero .cta > *', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.06 }, '-=0.5')
+      .fromTo('.hero-stack', { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, '-=0.4')
+      .fromTo('.badge', { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, ease: 'back.out(1.4)' }, 0.3);
 
     window.setTimeout(function () {
       if (document.visibilityState === 'visible' && tl.progress() === 0) { tl.progress(1); ScrollTrigger.refresh(); }
     }, 2200);
 
     /* ---------- SplitText: blur-in hero headline, wave section headings ---------- */
+    if (!Split) gsap.set('#hero-title', { opacity: 1 });
     if (Split) {
       var waveEase = function (t) { return 1 - Math.cos(t * Math.PI * 1.5) * Math.pow(1 - t, 1.2); };
 
@@ -1033,6 +1059,7 @@
             pieces = self.chars.length ? self.chars : self.words;
             order = gsap.utils.distribute({ each: delay, from: 'start' });
             if (!pieces.length) return;
+            if (effect === 'blur') gsap.set(el, { opacity: 1 });
             var natural = accent ? pieces.map(function (p) { return getComputedStyle(p).color; }) : null;
             var vars = {};
             if (trigger !== 'load') vars.scrollTrigger = { trigger: el, start: 'top 86%', once: true, fastScrollEnd: true, anticipatePin: 0.4 };
@@ -1150,6 +1177,9 @@
         btn.addEventListener('pointerleave', function () { xTo(0); yTo(0); });
       });
     }
+
+    /* everything is mounted — release the pre-paint hold (hero pieces are now driven by GSAP) */
+    docEl.classList.remove('motion-wait');
   })();
 </script>
 </body>

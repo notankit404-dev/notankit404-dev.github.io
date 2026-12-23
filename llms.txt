@@ -1,0 +1,53 @@
+# Ankit (notankit404) — Developer & Designer
+
+> Ankit — also known as notankit404, not ankit404, not_ankit and _ankit_archive — is a developer and designer from Assam, India. Building fast, futuristic web experiences, installable apps and live products.
+
+## Key facts
+
+- Name: Ankit
+- Aliases / handles: notankit404, not ankit404, not_ankit, _ankit_archive
+- Role: Developer & Designer
+- Location: Assam, India
+- Email: not.ankit404@gmail.com
+- This website: https://notankit404-dev.github.io/
+- GitHub: https://github.com/notankit404-dev
+
+## Projects
+
+- StudyFlow (Web App): A calm study planner that turns a messy syllabus into daily focus sessions — progress rings, subject tracking, spaced revision and a built-in Pomodoro timer. Tech: React, JavaScript, Tailwind CSS, Vite.
+- CampusHub (Android App): An offline-first campus companion for attendance, timetables and notes — built with Kotlin and Jetpack Compose for my own daily workflow. Tech: Kotlin, Android, Jetpack Compose, Firebase.
+- CodeNotes (Dev Tool): A local-first markdown notebook for code snippets, DSA patterns and revision notes — instant search, tags, folders and a distraction-free editor. Tech: React, TypeScript, Vite, Markdown.
+- AlgoViz (Web App): An interactive sorting and pathfinding visualizer that makes algorithm behaviour obvious — step controls, speed slider and live comparison counters. Tech: JavaScript, HTML5, CSS3, Vite.
+- [not_ankit](https://not.ankit404.workers.dev) (Portfolio): A paper-textured bento portfolio with dark mode, hash routing, a custom cursor, scroll reveals and zero UI libraries. Tech: React, JavaScript, Vite, CSS3.
+
+## Writing
+
+- Building StudyFlow: Turning a Messy Syllabus Into a Calm Daily Plan (Nov 12, 2026): How a spiral notebook, three missed deadlines and one very boring spreadsheet turned into StudyFlow — a study planner that only shows you today.
+- Bento Grids That Breathe: Layout Notes From Rebuilding My Portfolio (Oct 03, 2026): Bento layouts look effortless and fall apart the moment real content arrives. Here are the rules I used to keep my portfolio grid calm on every screen.
+- Hash Maps Without Crying: A Beginner's Field Guide (Sep 14, 2026): A plain-English walkthrough of how hash maps actually work, why collisions happen, and the patterns that solve half of all interview array questions.
+- My Android Dev Setup: Termux, Git and Zero Laptop Rent (Aug 22, 2026): I built and deployed my first web projects entirely from an Android phone. Here is the exact setup, the commands I use daily, and what it actually costs.
+- What Shipping Five Small Projects Taught Me About Finishing (Jul 30, 2026): I used to have twenty half-finished repos and zero things I could show anyone. Here is what changed when I started optimising for 'done' instead of 'impressive'.
+
+## Skills
+
+- 01 / Frontend & Dev: React & modern JavaScript, TypeScript fundamentals, Tailwind CSS & responsive layouts, HTML5 / semantic, accessible markup
+- 02 / Design & Creative: UI/UX & design systems, Figma prototyping, Graphic design & poster art, Typography & layout grids
+- 03 / Systems & Core: Android (Kotlin / Jetpack Compose), Java & C++ fundamentals, Git, GitHub & command line, Linux & automation scripting
+
+## Profiles
+
+- [GitHub](https://github.com/notankit404-dev) — @notankit404-dev
+- [Twitter / X](https://x.com/notankit404) — @notankit404
+- [Instagram](https://instagram.com/_ankit_archive) — @_ankit_archive
+- [Telegram](https://t.me/not_ankit404) — @not_ankit404
+
+## Websites
+
+- [Portfolio (main site)](https://not.ankit404.workers.dev/)
+- [Friends / archive site](https://archive.ankit404.workers.dev/)
+- [GitHub profile](https://github.com/notankit404-dev)
+
+## Optional
+
+- [Sitemap](https://notankit404-dev.github.io/sitemap.xml)
+- [Robots](https://notankit404-dev.github.io/robots.txt)

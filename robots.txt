@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://notankit404-dev.github.io/sitemap.xml

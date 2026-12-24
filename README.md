@@ -32,8 +32,8 @@ A single-file, dependency-free static site with an **Ink & Signal** design syste
 | Marquee | Two scrolling word rows in opposite directions |
 | About | Word-by-word scroll-fill paragraph with lime key words |
 | What I do | Four sticky stacking cards — Frontend, Mobile & PWA, Design, Platform |
-| Work | not_ankit, wallwiddy, this site and a "More on GitHub" card with lime wipe hover + 3D tilt |
-| Stats | 03 Builds · 03 Live · 02 Public repos · ∞ Ideas, counting up |
+| Work | not_ankit, this site and a "More on GitHub" card with lime wipe hover + 3D tilt |
+| Stats | 02 Builds · 02 Live · 02 Public repos · ∞ Ideas, counting up |
 | GitHub | Profile card, real links, live contributions graph |
 | Contact | Giant mailto email, copy email button, GitHub / live portfolio pills, social chips |
 

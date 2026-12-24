@@ -18,7 +18,6 @@
 - CampusHub (Android App): An offline-first campus companion for attendance, timetables and notes — built with Kotlin and Jetpack Compose for my own daily workflow. Tech: Kotlin, Android, Jetpack Compose, Firebase.
 - CodeNotes (Dev Tool): A local-first markdown notebook for code snippets, DSA patterns and revision notes — instant search, tags, folders and a distraction-free editor. Tech: React, TypeScript, Vite, Markdown.
 - AlgoViz (Web App): An interactive sorting and pathfinding visualizer that makes algorithm behaviour obvious — step controls, speed slider and live comparison counters. Tech: JavaScript, HTML5, CSS3, Vite.
-- [not_ankit](https://not.ankit404.workers.dev) (Portfolio): A paper-textured bento portfolio with dark mode, hash routing, a custom cursor, scroll reveals and zero UI libraries. Tech: React, JavaScript, Vite, CSS3.
 
 ## Writing
 
@@ -43,8 +42,6 @@
 
 ## Websites
 
-- [Portfolio (main site)](https://not.ankit404.workers.dev/)
-- [Friends / archive site](https://archive.ankit404.workers.dev/)
 - [GitHub profile](https://github.com/notankit404-dev)
 
 ## Optional

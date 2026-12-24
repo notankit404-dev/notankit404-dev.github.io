@@ -42,6 +42,8 @@
 
 ## Websites
 
+- [Portfolio (main site)](https://not.ankit404.workers.dev/)
+- [Friends / archive site](https://archive.ankit404.workers.dev/)
 - [GitHub profile](https://github.com/notankit404-dev)
 
 ## Optional
